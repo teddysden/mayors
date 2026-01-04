@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neighborhood Mayors</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+  h1 { color: #333; }
+  ul { list-style-type: none; padding: 0; }
+  li { background: #fff; margin: 5px 0; padding: 10px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<h1>Neighborhoods and Their Mayors</h1>
+<ul id="neighborhood-list">
+  <li>Loading...</li>
+</ul>
+
+<script>
+async function loadMayors() {
+  const listEl = document.getElementById('neighborhood-list');
+  listEl.innerHTML = '';
+
+  try {
+    const nhResponse = await fetch('https://api.xenoso.space/userapi/city/1/neighborhoods/all');
+    const nhData = await nhResponse.json();
+    const neighborhoods = nhData.neighborhoods;
+
+    const neighborhoodsWithMayors = neighborhoods.filter(n => n.mayor_id);
+
+    for (const nh of neighborhoodsWithMayors) {
+      const mayorResponse = await fetch(`https://api.xenoso.space/userapi/avatars/${nh.mayor_id}`);
+      const mayorData = await mayorResponse.json();
+      const mayorName = mayorData.name || 'Unknown';
+
+      const li = document.createElement('li');
+      li.textContent = `${nh.name} — Mayor: ${mayorName}`;
+      listEl.appendChild(li);
+    }
+
+    if (neighborhoodsWithMayors.length === 0) {
+      listEl.innerHTML = '<li>No neighborhoods currently have mayors.</li>';
+    }
+
+  } catch (err) {
+    console.error(err);
+    listEl.innerHTML = '<li>Error loading data.</li>';
+  }
+}
+
+loadMayors();
+</script>
+</body>
+</html>
